@@ -5,7 +5,7 @@
   "style": "bocchi-inspired-cel-anime",
   "emotions": {
     "calm": {
-      "body": "/assets/portraits/calm.png?v=52935dc6ca18",
+      "body": "/assets/portraits/calm.png?v=307973cad97d",
       "anchor": {
         "x": 508,
         "y": 320,
@@ -40,7 +40,7 @@
       }
     },
     "happy": {
-      "body": "/assets/portraits/happy.png?v=4d7b91028226",
+      "body": "/assets/portraits/happy.png?v=a9968a2e51d4",
       "anchor": {
         "x": 508,
         "y": 320,
@@ -75,7 +75,7 @@
       }
     },
     "curious": {
-      "body": "/assets/portraits/curious.png?v=5dfbc17848eb",
+      "body": "/assets/portraits/curious.png?v=88fb65311185",
       "anchor": {
         "x": 508,
         "y": 320,
@@ -110,7 +110,7 @@
       }
     },
     "shy": {
-      "body": "/assets/portraits/shy.png?v=567d8ffb47ae",
+      "body": "/assets/portraits/shy.png?v=6e0b1a6731a6",
       "anchor": {
         "x": 508,
         "y": 320,
@@ -145,7 +145,7 @@
       }
     },
     "excited": {
-      "body": "/assets/portraits/excited.png?v=6c0a8c4b43e6",
+      "body": "/assets/portraits/excited.png?v=7f516d01d73a",
       "anchor": {
         "x": 508,
         "y": 320,
@@ -180,7 +180,7 @@
       }
     },
     "surprised": {
-      "body": "/assets/portraits/surprised.png?v=4166b1b4bc46",
+      "body": "/assets/portraits/surprised.png?v=26f3e64ecbef",
       "anchor": {
         "x": 508,
         "y": 320,
@@ -215,7 +215,7 @@
       }
     },
     "laugh": {
-      "body": "/assets/portraits/laugh.png?v=d95c6000a217",
+      "body": "/assets/portraits/laugh.png?v=e91201b727f8",
       "anchor": {
         "x": 508,
         "y": 320,
@@ -250,7 +250,7 @@
       }
     },
     "worried": {
-      "body": "/assets/portraits/worried.png?v=348dc2a23bed",
+      "body": "/assets/portraits/worried.png?v=68aae8dffe30",
       "anchor": {
         "x": 508,
         "y": 320,
@@ -285,7 +285,7 @@
       }
     },
     "sad": {
-      "body": "/assets/portraits/sad.png?v=9804bcf44ca6",
+      "body": "/assets/portraits/sad.png?v=144f5a70745c",
       "anchor": {
         "x": 508,
         "y": 320,
@@ -320,7 +320,7 @@
       }
     },
     "angry": {
-      "body": "/assets/portraits/angry.png?v=2ced31fad85b",
+      "body": "/assets/portraits/angry.png?v=e76f505e5eaf",
       "anchor": {
         "x": 508,
         "y": 320,
