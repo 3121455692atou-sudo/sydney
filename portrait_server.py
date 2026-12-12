@@ -21,7 +21,7 @@ HOST = os.environ.get("SYDNEY_HOST", "127.0.0.1")
 PORT = int(os.environ.get("SYDNEY_PORT", "8765"))
 REMOTE_PORT = int(os.environ.get("SYDNEY_REMOTE_PORT", "0"))
 API_BASE = os.environ.get("SYDNEY_API_BASE", "http://127.0.0.1:8099/v1").rstrip("/")
-MODEL = os.environ.get("SYDNEY_MODEL", "sydney-bonsai")
+MODEL = os.environ.get("SYDNEY_MODEL", "sydney-qwen4-35b-v2.1")
 KEY_FILE = os.environ.get("SYDNEY_API_KEY_FILE", str(Path.home() / ".config/sydney/api-key.txt"))
 MAX_BODY = 8 * 1_048_576  # 带图片的消息（前端已压成最长边 1024 的 JPEG）
 MAX_IMAGES = 6
@@ -161,7 +161,7 @@ def api_headers():
     key = os.environ.get("SYDNEY_API_KEY", "")
     if not key and KEY_FILE and Path(KEY_FILE).is_file():
         key = Path(KEY_FILE).read_text().strip()
-    headers = {"Content-Type": "application/json", "Accept": "text/event-stream"}
+    headers = {"Content-Type": "application/json", "Accept": "text/event-stream", "User-Agent": "Sydney-Portrait/1.0"}
     if key:
         headers["Authorization"] = "Bearer " + key
     return headers
@@ -230,13 +230,14 @@ def upstream_payload(body):
         raise ValueError("thinking 须为布尔值。")
     if settings["prompt"] and not any(message["role"] == "system" for message in messages):
         messages.insert(0, {"role": "system", "content": settings["prompt"]})
-    temperature = body.get("temperature", 1.0)
+    temperature = body.get("temperature", 0.75)
     if isinstance(temperature, bool) or not isinstance(temperature, (int, float)) or not 0 <= temperature <= 1.5:
         raise ValueError("temperature 须在 0–1.5 之间。")
-    # Bonsai 的现有专用代理不注入长 Bing 系统提示词，保持相同的模型输入。
-    return {"model": MODEL, "messages": messages, "stream": True,
-            # medium：模板不再插入英文 "Reasoning effort" 系统提示，训练数据里从来没有系统提示。
-            "chat_template_kwargs": {"enable_thinking": thinking, "reasoning_effort": "medium"},
+    return {"model": MODEL, "messages": messages, "stream": True, "cache_prompt": False,
+            # cache_prompt 必须关：Qwen4 的混合注意力在 llama.cpp 里复用多轮前缀缓存会让状态漂移。
+            # preserve_thinking：历史回复带着自己的思考发回去，和训练时的格式一致。
+            "chat_template_kwargs": {"enable_thinking": thinking, "reasoning_effort": "high" if thinking else "off", "preserve_thinking": True},
+            "reasoning_budget_tokens": 1024 if thinking else 0,
             "temperature": temperature, "max_tokens": 1024 if settings["preset"] == "8g" else 2048, "top_p": 0.95,
             "top_k": 20, "min_p": 0.05, "presence_penalty": 0.0,  # 2026-10-30 关掉：它也罚表情标签，换表情被压到训练数据一半以下；防复读只靠 DRY（遇到 < > / 断开，不碰协议块）
             "dry_multiplier": 0.8, "dry_base": 1.75, "dry_allowed_length": 4,
@@ -402,7 +403,7 @@ class Handler(BaseHTTPRequestHandler):
             except (BrokenPipeError, ConnectionResetError):
                 pass
         except (OSError, ValueError):
-            error = "无法连接 Sydney 模型；请确认 Bonsai 服务已启动。"
+            error = "无法连接 Sydney 模型；请确认模型服务（llama-server）已启动。"
             try:
                 self.event({"error": error}) if begun else self.respond(502, {"error": error})
             except (BrokenPipeError, ConnectionResetError):
@@ -431,7 +432,7 @@ class Handler(BaseHTTPRequestHandler):
             if action not in ("save", "load", "unload"):
                 raise ValueError("设置操作无效。")
             if action == "load" and body.get("adapter") != MODEL:
-                raise ValueError("当前连接使用 Sydney Bonsai LoRA。")
+                raise ValueError("当前连接使用 Qwen4-35B-A3B-Sydney v2.1。")
             if not CHAT_QUEUE.hold_all():
                 self.respond(409, {"error": "Sydney 正在回复，请停止后再修改设置。"})
                 return

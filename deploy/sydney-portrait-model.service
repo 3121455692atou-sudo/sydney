@@ -1,11 +1,12 @@
 [Unit]
-Description=bonsai-2-Sydney model (Prism llama-server + LoRA)
+Description=Qwen4-35B-A3B-Sydney v2.1 model (llama-server)
 After=network.target
 
 [Service]
 Type=simple
-WorkingDirectory=%h/bonsai-2-sydney
-ExecStart=%h/bonsai-2-sydney/llama.cpp/build/bin/llama-server --model %h/bonsai-2-sydney/Ternary-Bonsai-2-27B-Uncensored-Heretic-v2-PQ2_0.gguf --lora %h/bonsai-2-sydney/bonsai-2-Sydney-LoRA-F16-1030.gguf --mmproj %h/bonsai-2-sydney/mmproj-Q8_0.gguf --alias sydney-bonsai --host 127.0.0.1 --port 8099 --api-key-file %h/.config/sydney/api-key.txt --n-gpu-layers all --ctx-size 16384 --parallel 1 --jinja --reasoning-format deepseek
+WorkingDirectory=%h/sydney-qwen4
+# 显存不够放下整个模型时，加 --n-cpu-moe N（把前 N 层的专家放到内存）或 --cpu-moe（专家全放内存），见 README
+ExecStart=%h/sydney-qwen4/llama.cpp/build/bin/llama-server --model %h/sydney-qwen4/UD-Q4_K_M/Qwen4-35B-A3B-Sydney-v2.1-UD-Q4_K_M-00001-of-00002.gguf --mmproj %h/sydney-qwen4/mmproj-BF16.gguf --alias sydney-qwen4-35b-v2.1 --host 127.0.0.1 --port 8099 --api-key-file %h/.config/sydney/api-key.txt --n-gpu-layers 99 --ctx-size 32768 --parallel 1 --no-context-shift --flash-attn on --jinja --chat-template-file %h/sydney/templates/qwen4_sydney.jinja --reasoning-format deepseek
 Restart=on-failure
 RestartSec=5
 TimeoutStopSec=20
