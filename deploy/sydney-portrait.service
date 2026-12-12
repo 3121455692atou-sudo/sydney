@@ -7,7 +7,7 @@ Type=simple
 WorkingDirectory=%h/sydney
 Environment=SYDNEY_PORT=8765
 Environment=SYDNEY_API_BASE=http://127.0.0.1:8099/v1
-Environment=SYDNEY_MODEL=sydney-bonsai
+Environment=SYDNEY_MODEL=sydney-qwen4-35b-v2.1
 Environment=SYDNEY_API_KEY_FILE=%h/.config/sydney/api-key.txt
 # 局域网访问：取消下面两行注释，并把网段改成你自己的
 # Environment=SYDNEY_HOST=0.0.0.0

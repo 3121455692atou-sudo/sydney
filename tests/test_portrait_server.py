@@ -18,7 +18,7 @@ class MockModel(BaseHTTPRequestHandler):
     last = None
     def log_message(self, *args): pass
     def do_GET(self):
-        self.send_response(200); self.end_headers(); self.wfile.write(b'{"data":[{"id":"sydney-bonsai"}]}')
+        self.send_response(200); self.end_headers(); self.wfile.write(b'{"data":[{"id":"sydney-qwen4-35b-v2.1"}]}')
     def do_POST(self):
         MockModel.last = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
         self.send_response(200); self.send_header("Content-Type", "text/event-stream"); self.end_headers()
@@ -70,7 +70,9 @@ class ServerTests(unittest.TestCase):
         self.assertEqual(MockModel.last["messages"][0]["role"], "system")
         self.assertEqual(MockModel.last["messages"][2]["reasoning_content"], "用户在打招呼")
         self.assertNotIn("reasoning_content", MockModel.last["messages"][3])
-        self.assertEqual(MockModel.last["chat_template_kwargs"]["reasoning_effort"], "medium")
+        self.assertEqual(MockModel.last["chat_template_kwargs"]["reasoning_effort"], "high")
+        self.assertTrue(MockModel.last["chat_template_kwargs"]["preserve_thinking"])
+        self.assertIs(MockModel.last["cache_prompt"], False)
     def test_path_traversal(self):
         with self.assertRaises(urllib.error.HTTPError) as error: self.request("/%2e%2e/%2e%2e/portrait_server.py")
         self.assertEqual(error.exception.code, 404)
